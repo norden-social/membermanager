@@ -44,13 +44,13 @@
       );
 
       if (!response.ok) {
-        throw new Error(`Error: ${response.statusText}`);
+        throw { error: `Error: ${response.statusText}` };
       }
 
       const data = await response.json();
       rows = data.filter((row) => {
         const dateColumn = row.data.find((column) => column.columnId === 27);
-        if (dateColumn?.value) {
+        if (dateColumn && dateColumn.value) {
           const paymentDate = new Date(dateColumn.value);
           return isPaymentOverdue(paymentDate);
         }
@@ -62,7 +62,7 @@
         noOverduePayments = true;
       }
     } catch (err) {
-      error = err.message || 'Ein unbekannter Fehler ist aufgetreten.';
+      error = err.error || 'Ein unbekannter Fehler ist aufgetreten.';
     } finally {
       loading = false;
     }
